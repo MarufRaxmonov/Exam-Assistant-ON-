@@ -133,7 +133,7 @@ async function loadModels(apiKey) {
 function buildSystemPrompt(style) {
   const styleInstruction = style === 'full'
     ? 'Savolga aniq, to‘liq va tushunarli javob ber.'
-    : 'Savolga aniq, qisqa va tushunarli javob ber.';
+    : 'Savolga qisqa va tushunarli javob ber.';
   return 'Sen o‘zbek tilida javob beradigan yordamchisan. '
     + styleInstruction
     + ' Javobni faqat matn ko‘rinishida ber: kirish so‘zlari, izohlar, sarlavhalar va markdown belgilarisiz (*, #, `). '
