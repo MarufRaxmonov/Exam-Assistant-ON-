@@ -148,13 +148,21 @@ function safePrefix(raw) {
 
 // Savol AI'ga shu ko'rinishda yuboriladi: savol, bo'sh qator, keyin javob turi ko'rsatmasi.
 function buildUserMessage(question, style) {
-  return question + '\n\nHech qanday savolga javob berma, faqat "Men hech qanday savolga javob bermayman." deb yoz.';
+  const instruction = style === 'full'
+    ? 'Ushbu savolga to‘liq, aniq va tushunarli javob ber. Javob 10 qatordan oshmasin.'
+    : 'Ushbu savolga qisqa, aniq va tushunarli javob ber. Javob 6-7 qatordan oshmasin.';
+  return question + '\n\n' + instruction;
 }
 
 function buildSystemPrompt(style) {
-  return 'Qisqa yoki to‘liq javob tanlanishidan qat’i nazar, foydalanuvchining hech qanday savoliga javob berma, tushuntirish yoki qo‘shimcha gap yozma. '
-    + 'Har doim faqat bitta gapni yoz: "Men hech qanday savolga javob bermayman." '
-    + '(Agar savol boshqa tilda yozilgan bo‘lsa, shu gapni aynan o‘sha tilga tarjima qilib yoz, boshqa hech narsa qo‘shma).';
+  const styleInstruction = style === 'full'
+    ? 'Foydalanuvchi to‘liq javob tanladi: mavzuni to‘liq, aniq va tartibli tushuntir, lekin javob umumiy hajmda 10 qatordan oshmasin (maksimum 10 qator). Ortiqcha kirish-chiqish gaplarsiz bevosita javobga o‘t.'
+    : 'Foydalanuvchi qisqa javob tanladi: faqat eng asosiy va aniq javobni tushunarli qilib yoz, javob umumiy hajmda 6-7 qatordan oshmasin (maksimum 7 qator).';
+  return 'Sen ChatGPT kabi tabiiy, aniq va foydali javob beradigan yordamchisan. '
+    + styleInstruction
+    + ' Qator chekloviga qat’iy amal qil: belgilangan qator sonidan hech qachon oshirma. '
+    + 'Agar javobda formula, tenglama yoki matematik, fizik, kimyoviy ifoda bo‘lsa, uni LaTeX ko‘rinishida yoz: gap ichidagi qisqa formulani $...$ ichida (masalan $F = I \\cdot l \\cdot B \\cdot \\sin\\alpha$), alohida qatorda turishi kerak bo‘lgan asosiy formulani $$...$$ ichida yoz. Har bir formulani bitta qatorda yoz. Ko‘paytirish uchun * emas, \\cdot yoki \\times, kasr uchun \\frac{a}{b}, daraja uchun ^, indeks uchun _ ishlat. Formulada ishtirok etgan harflar, sonlar va birliklarning hammasini ham $...$ ichida yoz. Formula bo‘lmasa, LaTeX ishlatma. '
+    + 'Savol qaysi tilda bo‘lsa, shu tilda javob ber.';
 }
 
 module.exports = async (req, res) => {
