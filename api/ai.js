@@ -135,10 +135,7 @@ async function loadModels(apiKey) {
 // Oqim (stream) rejimi uchun matnni tozalash: javob yozilayotganda ham tayyor ko'rinishda chiqadi.
 function cleanText(t) {
   return String(t || '')
-    .replace(/<think>[\s\S]*?<\/think>/gi, '')
-    .replace(/\*\*/g, '')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/`/g, '');
+    .replace(/<think>[\s\S]*?<\/think>/gi, '');
 }
 function safePrefix(raw) {
   // Oxiridagi tugallanmagan belgilar (*, #, `, <) keyingi bo'lakkacha ushlab turiladi.
@@ -149,14 +146,22 @@ function safePrefix(raw) {
   return raw.slice(0, end);
 }
 
+// Savol AI'ga shu ko'rinishda yuboriladi: savol, bo'sh qator, keyin javob turi ko'rsatmasi.
+function buildUserMessage(question, style) {
+  const instruction = style === 'full'
+    ? 'Ushbu savolga to‘liq, batafsil va tushunarli javob ber.'
+    : 'Ushbu savolga aynan qisqa, aniq va tushunarli javob ber.';
+  return question + '\n\n' + instruction;
+}
+
 function buildSystemPrompt(style) {
   const styleInstruction = style === 'full'
-    ? 'Savolga aniq, to‘liq va tushunarli javob ber.'
-    : 'Savolga aniq, qisqa va tushunarli javob ber.';
-  return 'Sen o‘zbek tilida javob beradigan yordamchisan. '
+    ? 'Foydalanuvchi to‘liq javob tanladi: mavzuni to‘liq, aniq, lo‘nda va tartibli tushuntir, kerak bo‘lsa punktlar yoki misollar bilan yoz, ortiqcha kirish-chiqish gaplarsiz bevosita javobga o‘t.'
+    : 'Foydalanuvchi qisqa javob tanladi: faqat asosiy va eng aniq javobni qisqa, ravon va tushunarli qilib yoz, cho‘zib o‘tirma.';
+  return 'Sen ChatGPT kabi tabiiy, aniq va foydali javob beradigan yordamchisan. '
     + styleInstruction
-    + ' Javobni faqat matn ko‘rinishida ber: kirish so‘zlari, izohlar, sarlavhalar va markdown belgilarisiz (*, #, `). '
-    + ' Agar javobda formula, tenglama yoki matematik, fizik, kimyoviy ifoda bo‘lsa, uni LaTeX ko‘rinishida yoz: gap ichidagi qisqa formulani $...$ ichida (masalan $F = I \\cdot l \\cdot B \\cdot \\sin\\alpha$), alohida qatorda turishi kerak bo‘lgan asosiy formulani $$...$$ ichida yoz. Har bir formulani bitta qatorda yoz. Ko‘paytirish uchun * emas, \\cdot yoki \\times, kasr uchun \\frac{a}{b}, daraja uchun ^, indeks uchun _ ishlat. Formulada ishtirok etgan harflar, sonlar va birliklarning hammasini ham $...$ ichida yoz. Formuladan keyin har bir belgi nimani bildirishini qisqa matn bilan tushuntir. Formula bo‘lmasa, LaTeX ishlatma. '
+    + ' Javobni tushunarli formatda yoz. '
+    + 'Agar javobda formula, tenglama yoki matematik, fizik, kimyoviy ifoda bo‘lsa, uni LaTeX ko‘rinishida yoz: gap ichidagi qisqa formulani $...$ ichida (masalan $F = I \\cdot l \\cdot B \\cdot \\sin\\alpha$), alohida qatorda turishi kerak bo‘lgan asosiy formulani $$...$$ ichida yoz. Har bir formulani bitta qatorda yoz. Ko‘paytirish uchun * emas, \\cdot yoki \\times, kasr uchun \\frac{a}{b}, daraja uchun ^, indeks uchun _ ishlat. Formulada ishtirok etgan harflar, sonlar va birliklarning hammasini ham $...$ ichida yoz. Formula bo‘lmasa, LaTeX ishlatma. '
     + 'Savol qaysi tilda bo‘lsa, shu tilda javob ber.';
 }
 
@@ -238,7 +243,7 @@ module.exports = async (req, res) => {
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: buildSystemPrompt(style) }] },
-              contents: [{ role: 'user', parts: [{ text: question }] }],
+              contents: [{ role: 'user', parts: [{ text: buildUserMessage(question, style) }] }],
               generationConfig
             }),
             signal: controller.signal
@@ -313,9 +318,6 @@ module.exports = async (req, res) => {
           .map((p) => String(p.text || ''))
           .join('')
           .replace(/<think>[\s\S]*?<\/think>/gi, '')
-          .replace(/\*\*/g, '')
-          .replace(/^#{1,6}\s+/gm, '')
-          .replace(/`/g, '')
           .trim();
         if (!text) throw new Error('bo‘sh javob');
         return res.status(200).json({ text });
