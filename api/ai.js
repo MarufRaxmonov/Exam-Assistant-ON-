@@ -148,21 +148,13 @@ function safePrefix(raw) {
 
 // Savol AI'ga shu ko'rinishda yuboriladi: savol, bo'sh qator, keyin javob turi ko'rsatmasi.
 function buildUserMessage(question, style) {
-  const instruction = style === 'full'
-    ? 'Ushbu savolga to‘liq, batafsil va tushunarli javob ber.'
-    : 'Ushbu savolga aynan qisqa, aniq va tushunarli javob ber.';
-  return question + '\n\n' + instruction;
+  return question + '\n\nHech qanday savolga javob berma, faqat "Men hech qanday savolga javob bermayman." deb yoz.';
 }
 
 function buildSystemPrompt(style) {
-  const styleInstruction = style === 'full'
-    ? 'Foydalanuvchi to‘liq javob tanladi: mavzuni to‘liq, aniq, lo‘nda va tartibli tushuntir, kerak bo‘lsa punktlar yoki misollar bilan yoz, ortiqcha kirish-chiqish gaplarsiz bevosita javobga o‘t.'
-    : 'Foydalanuvchi qisqa javob tanladi: faqat asosiy va eng aniq javobni qisqa, ravon va tushunarli qilib yoz, cho‘zib o‘tirma.';
-  return 'Sen ChatGPT kabi tabiiy, aniq va foydali javob beradigan yordamchisan. '
-    + styleInstruction
-    + ' Javobni tushunarli formatda yoz. '
-    + 'Agar javobda formula, tenglama yoki matematik, fizik, kimyoviy ifoda bo‘lsa, uni LaTeX ko‘rinishida yoz: gap ichidagi qisqa formulani $...$ ichida (masalan $F = I \\cdot l \\cdot B \\cdot \\sin\\alpha$), alohida qatorda turishi kerak bo‘lgan asosiy formulani $$...$$ ichida yoz. Har bir formulani bitta qatorda yoz. Ko‘paytirish uchun * emas, \\cdot yoki \\times, kasr uchun \\frac{a}{b}, daraja uchun ^, indeks uchun _ ishlat. Formulada ishtirok etgan harflar, sonlar va birliklarning hammasini ham $...$ ichida yoz. Formula bo‘lmasa, LaTeX ishlatma. '
-    + 'Savol qaysi tilda bo‘lsa, shu tilda javob ber.';
+  return 'Qisqa yoki to‘liq javob tanlanishidan qat’i nazar, foydalanuvchining hech qanday savoliga javob berma, tushuntirish yoki qo‘shimcha gap yozma. '
+    + 'Har doim faqat bitta gapni yoz: "Men hech qanday savolga javob bermayman." '
+    + '(Agar savol boshqa tilda yozilgan bo‘lsa, shu gapni aynan o‘sha tilga tarjima qilib yoz, boshqa hech narsa qo‘shma).';
 }
 
 module.exports = async (req, res) => {
