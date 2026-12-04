@@ -1,4 +1,5 @@
-// Vercel serverless funksiya: Gemini kaliti faqat shu yerda (GEMINI_API_KEY) ishlatiladi.
+
+ // Vercel serverless funksiya: Gemini kaliti faqat shu yerda (GEMINI_API_KEY) ishlatiladi.
 const crypto = require('crypto');
 
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
@@ -14,7 +15,6 @@ const MODEL_SKIP = /embed|tts|image|imagen|veo|live|audio|aqa|robotics|computer-
 
 const MAX_QUESTION_LENGTH = 3000;
 const INIT_DATA_MAX_AGE_SEC = 24 * 60 * 60;
-const HOURLY_LIMIT = 40;
 const TOTAL_DEADLINE_MS = 55000;
 const MAX_MODELS_PER_KEY = 5;
 const ATTEMPT_TIMEOUT_MS = 20000;
@@ -118,8 +118,6 @@ function cooldownFor(e) {
   return isQuotaError(e) ? 60 * 1000 : 15 * 1000;
 }
 
-const usage = new Map();
-
 function sendError(res, status, message) {
   res.status(status).json({ error: { message } });
 }
@@ -167,22 +165,6 @@ function verifyInitData(initData, botToken) {
   } catch (e) {
     return {};
   }
-}
-
-function checkLimit(userKey) {
-  const now = Date.now();
-
-  const list = (usage.get(userKey) || [])
-    .filter((t) => now - t < 3600 * 1000);
-
-  if (list.length >= HOURLY_LIMIT) return false;
-
-  list.push(now);
-  usage.set(userKey, list);
-
-  if (usage.size > 5000) usage.clear();
-
-  return true;
 }
 
 async function loadModels(apiKey) {
@@ -306,10 +288,6 @@ module.exports = async (req, res) => {
     }
 
     userKey = 'tg:' + (user.id || 'unknown');
-  }
-
-  if (!checkLimit(userKey)) {
-    return sendError(res, 429, 'Soatlik limit tugadi. Bir ozdan keyin urinib ko‘ring.');
   }
 
   const question = String(body.question || '').trim();
