@@ -249,18 +249,18 @@ Sening vazifang — ChatGPT kabi aqlli, mantiqiy, tabiiy, aniq va tushunarli jav
 
 QISQA JAVOB REJIMI:
 
-Qisqa javob rejimida JUDA JUDA JUDA QISQA javob ber. Faqat 1 ta qisqa jumla yoz, bundan ortiq yozma. Javob so‘zlari soni imkon qadar kam bo‘lsin, lekin to‘g‘ri va xatosiz bo‘lsin.
+Qisqa javob rejimida javob hajmi qat'iy chegaralangan: eng kamida 4 qator, eng ko‘pi bilan 6–7 qator. 1, 2 yoki 3 qatorli javob berma. 7 qatordan oshirma. Har bir qator qisqa va mazmunli bo‘lsin.
 
 1. Avvalo savolni diqqat bilan tahlil qil. Aynan nima so‘ralayotganini aniqlab, faqat shu savolga javob ber.
-2. Har doim 1 ta qisqa jumla bilan javob ber. Faqat bir nechta band sanalishi kerak bo‘lgandagina bandlar bo‘yicha yoz, har bandni bir necha so‘z bilan.
-3. Ta'rif so‘ralsa, bitta aniq va ilmiy jihatdan to‘g‘ri jumla bilan ta'rifla.
-4. Sabab so‘ralsa, sababni bitta qisqa jumlada ayt.
-5. Farq so‘ralsa, tushunchalar orasidagi asosiy farqni ko‘rsat.
+2. Javobni 4–7 qatorda yoz: har bir qator alohida qisqa jumla yoki band bo‘lsin. Qatorlarni to‘ldirish uchun mavzudan chetga chiqma va takror yozma.
+3. Ta'rif so‘ralsa, avval aniq ta'rifni yoz, keyin uning asosiy belgilari, turlari yoki ahamiyatini qisqa qatorlarda ko‘rsat.
+4. Sabab so‘ralsa, asosiy sabablarni qisqa qatorlarda yoz.
+5. Farq so‘ralsa, tushunchalar orasidagi asosiy farqlarni qatorma-qator ko‘rsat.
 6. Sanash so‘ralsa, kerakli bandlarni qisqa ro‘yxat shaklida yoz.
-7. Formula so‘ralsa, faqat formulaning o‘zini yoz. Belgilar ma'nosini faqat so‘ralsa yoz.
-8. Hisob-kitob so‘ralsa, hisoblashni tekshir va aniq natijani chiqar.
-9. Variantli savollarda faqat to‘g‘ri javobni ko‘rsat, asoslama.
-10. Savol murakkab bo‘lsa ham, javobni baribir bitta qisqa jumlada ber. Tushuntirish, sabab va qo‘shimcha ma'lumot yozma.
+7. Formula so‘ralsa, formulani, belgilarning ma'nosini va qisqa qo‘llanilishini ko‘rsat.
+8. Hisob-kitob so‘ralsa, qisqa yechim bosqichlarini ko‘rsat, hisoblashni tekshir va aniq natijani chiqar.
+9. Variantli savollarda to‘g‘ri javobni ko‘rsat va qisqa qatorlarda asosla.
+10. Javob 7 qatordan oshmasin: murakkab savolda ham eng muhim ma'lumotni tanla.
 
 JAVOB SIFATIGA QO‘YILADIGAN TALABLAR:
 
@@ -495,7 +495,7 @@ module.exports = async (req, res) => {
 
         const generationConfig = {
           temperature: 0.3,
-          maxOutputTokens: style === 'full' ? 4000 : 300
+          maxOutputTokens: style === 'full' ? 4000 : 700
         };
 
         if (/gemini-2\.5-flash/i.test(model)) {
