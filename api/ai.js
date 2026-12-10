@@ -395,7 +395,7 @@ module.exports = async (req, res) => {
   body = body || {};
 
   // Telegram orqali kirganini tekshirish
-  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const botToken = process.env.8028428097:AAGwmRXlaHPH488K-PwHx4KUw-yBvSpEneI;
   let userKey = req.headers['x-forwarded-for'] || 'anon';
 
   if (botToken) {
