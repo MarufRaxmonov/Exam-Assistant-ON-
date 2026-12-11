@@ -10617,23 +10617,60 @@ window.openProfileAvatarPicker = function() {
                 showAppAlert("Xabar matnini kiriting.");
                 return;
             }
+            const targetUid = adminMessageTargetUid;
             const btn = document.getElementById('adminSendMessageBtn');
             if (btn) { btn.disabled = true; btn.textContent = "YUBORILMOQDA..."; }
+
+            let botOk = false;
+            let botReason = '';
+            let appOk = false;
+            let appReason = '';
+
+            // 1) Telegram bot orqali yuborish (server: /api/admin-message)
             try {
-                await update(ref(db, `users/${adminMessageTargetUid}/profile`), {
+                const response = await fetch('/api/admin-message', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        initData: (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '',
+                        userId: String(targetUid),
+                        message
+                    })
+                });
+                const data = await response.json().catch(() => ({}));
+                botOk = Boolean(response.ok && data.ok);
+                botReason = data.reason || (data.error && data.error.message) || '';
+            } catch (error) {
+                botReason = "Serverga ulanib bo'lmadi.";
+            }
+
+            // 2) Ilova ichidagi xabarnoma (avvalgi tizim o'zgarmagan)
+            try {
+                await update(ref(db, `users/${targetUid}/profile`), {
                     adminNotification: {
                         message,
                         at: new Date().toISOString(),
                         read: false
                     }
                 });
-                closeAdminMessage();
-                showAppAlert("Xabar foydalanuvchiga yuborildi.");
+                appOk = true;
             } catch (error) {
-                showAppAlert("❌ Xabar yuborishda xatolik: " + (error.message || error));
-            } finally {
-                if (btn) { btn.disabled = false; btn.textContent = "✉ XABARNI YUBORISH"; }
+                appReason = error.message || String(error);
             }
+
+            if (botOk || appOk) closeAdminMessage();
+
+            if (botOk && appOk) {
+                showAppAlert("Xabar foydalanuvchiga Telegram bot va ilova orqali yuborildi.");
+            } else if (botOk) {
+                showAppAlert("Xabar Telegram bot orqali yuborildi. Ilova ichidagi xabarnomada xatolik: " + appReason);
+            } else if (appOk) {
+                showAppAlert("Xabar ilova ichida yuborildi, lekin Telegram botga yuborilmadi: " + (botReason || "noma'lum xatolik"));
+            } else {
+                showAppAlert("❌ Xabar yuborilmadi. Bot: " + (botReason || "xatolik") + " | Ilova: " + appReason);
+            }
+
+            if (btn) { btn.disabled = false; btn.textContent = "✉ XABARNI YUBORISH"; }
         };
 
         window.showAdminSection = function(sectionId, button) {
