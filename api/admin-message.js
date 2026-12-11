@@ -59,7 +59,7 @@ module.exports = async (req, res) => {
     return sendJson(res, 405, { ok: false, reason: 'Faqat POST so‘rov qabul qilinadi.' });
   }
 
-  const botToken = process.env.8028428097:AAEpAJapTTkTab13q4xb-mbRfcV0pImxziQ;
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
   if (!botToken) {
     return sendJson(res, 500, { ok: false, reason: 'Serverda TELEGRAM_BOT_TOKEN sozlanmagan.' });
   }
